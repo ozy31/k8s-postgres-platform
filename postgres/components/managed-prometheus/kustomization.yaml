@@ -1,0 +1,31 @@
+# Azure Managed Prometheus (the ama-metrics add-on) does not read
+# monitoring.coreos.com PodMonitors; it ships its own copy of the CRD under
+# azmonitoring.coreos.com. Same spec, different group, so the base
+# PodMonitors are reused with only the apiVersion swapped.
+#
+# Use it from an AKS overlay when the cluster runs Managed Prometheus
+# instead of a self-run Prometheus:
+#
+#   components:
+#     - ../../components/managed-prometheus
+#
+# The PrometheusRule is dropped as well: with Managed Prometheus the rules
+# are evaluated in Azure (azure/terraform/alerts.tf, generated from the
+# same file).
+apiVersion: kustomize.config.k8s.io/v1alpha1
+kind: Component
+patches:
+  - target:
+      kind: PodMonitor
+    patch: |-
+      - op: replace
+        path: /apiVersion
+        value: azmonitoring.coreos.com/v1
+  - target:
+      kind: PrometheusRule
+    patch: |-
+      $patch: delete
+      apiVersion: monitoring.coreos.com/v1
+      kind: PrometheusRule
+      metadata:
+        name: postgres
