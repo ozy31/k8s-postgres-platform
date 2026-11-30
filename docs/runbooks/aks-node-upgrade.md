@@ -41,13 +41,11 @@ costs one planned switchover per cluster, about 10 s of write pause.
 
 For each node: a surge node comes up, the old node is cordoned and
 drained. A standby on it is simply evicted and recreated on the new node
-(same zone, same disk, re-attached). If the **primary** is on it, the
-operator switches over to a standby before the pod goes, because
-`primaryUpdateMethod: switchover` and the PDB force a planned move rather
-than a kill.
-
-To choose the moment of the switchover yourself, do it before the pool
-upgrade reaches that node:
+(same zone, same disk, re-attached). The **primary** has its own PDB that
+does not allow evicting it, so the drain cannot simply kill it: the
+primary has to move by switchover first. Do not leave that to chance;
+promote a standby on an already-upgraded node before the pool upgrade
+reaches the primary's node:
 
 ```bash
 kubectl cnpg promote orders-db orders-db-2 -n orders
@@ -67,6 +65,7 @@ kubectl cnpg status orders-db -n orders
 | Node stays `SchedulingDisabled`, drain retries | PDB: the cluster is already missing an instance | find the missing instance (Pending? disk attach?) and fix it; never delete the PDB |
 | New pod `Pending`, "volume node affinity conflict" | the surge node is in a different zone from the disk | wait: the next surge node rotates zones. If it persists, check the zone has quota |
 | Upgrade fails, "quota exceeded" | no room for the surge VM | raise quota, or `max_surge` stays 1 and another pool is scaled down temporarily |
+| Drain waits on the primary pod only | primary PDB: the primary must move by switchover | `kubectl cnpg promote` to a standby on an upgraded node, the drain then continues |
 | `drain_timeout` reached | a pod with no PDB headroom | the upgrade stops (it does not force). Fix, then rerun the same command |
 
 A failed node pool upgrade is resumed by running the same command again;
