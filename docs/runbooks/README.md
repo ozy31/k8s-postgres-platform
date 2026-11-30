@@ -14,6 +14,8 @@ and namespace `orders`.
 | [disk-and-vacuum](disk-and-vacuum.md) | PostgresVolumeFillingUp, PostgresTransactionIDAgeHigh |
 | [point-in-time-restore](point-in-time-restore.md) | (procedure) |
 | [major-upgrade](major-upgrade.md) | (procedure) |
+| [aks-node-upgrade](aks-node-upgrade.md) | (procedure, AKS) |
+| [zone-outage](zone-outage.md) | PostgresStandbyMissing during a zone loss |
 
 First command for anything:
 
