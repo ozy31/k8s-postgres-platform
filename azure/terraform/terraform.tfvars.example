@@ -1,0 +1,12 @@
+subscription_id            = "00000000-0000-0000-0000-000000000000"
+resource_group_name        = "rg-postgres-prod"
+cluster_id                 = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-aks-prod/providers/Microsoft.ContainerService/managedClusters/aks-prod"
+oidc_issuer_url            = "https://swedencentral.oic.prod-aks.azure.com/00000000-0000-0000-0000-000000000000/00000000-0000-0000-0000-000000000000/"
+backup_account_name        = "stpgbackupsprod"
+private_endpoint_subnet_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/virtualNetworks/vnet-spoke/subnets/snet-pe"
+blob_private_dns_zone_id   = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg-network/providers/Microsoft.Network/privateDnsZones/privatelink.blob.core.windows.net"
+
+databases = {
+  "orders/orders-db"     = {}
+  "payments/payments-db" = { retention_days = 30 }
+}
