@@ -84,3 +84,15 @@ variable "node_pool" {
     error_message = "node_count must be a multiple of 3: one instance per zone needs the same capacity in every zone."
   }
 }
+
+variable "monitor_workspace_id" {
+  description = "Azure Monitor workspace that Managed Prometheus writes to. Null skips the alert rules."
+  type        = string
+  default     = null
+}
+
+variable "action_group_id" {
+  description = "Action group the Postgres alerts notify (pager, Teams, email)."
+  type        = string
+  default     = null
+}

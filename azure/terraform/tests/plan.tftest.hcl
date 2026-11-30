@@ -104,3 +104,33 @@ run "rejects_bad_database_key" {
 
   expect_failures = [var.databases]
 }
+
+run "no_alert_rules_without_a_workspace" {
+  command = plan
+
+  assert {
+    condition     = length(azurerm_monitor_alert_prometheus_rule_group.postgres) == 0
+    error_message = "Alert rules need a Monitor workspace; without one none are planned."
+  }
+}
+
+run "alert_rules_come_from_the_promtool_tested_file" {
+  command = plan
+
+  variables {
+    monitor_workspace_id = "/subscriptions/00000000-0000-0000-0000-000000000000/resourceGroups/rg/providers/Microsoft.Monitor/accounts/amw"
+  }
+
+  assert {
+    condition     = length(azurerm_monitor_alert_prometheus_rule_group.postgres) == 3
+    error_message = "Expected one rule group per group in postgres/base/prometheusrule.yaml."
+  }
+
+  assert {
+    condition = anytrue([
+      for r in azurerm_monitor_alert_prometheus_rule_group.postgres["postgres.availability"].rule :
+      r.alert == "PostgresInstanceDown" && r["for"] == "PT2M" && r.severity == 0
+    ])
+    error_message = "PostgresInstanceDown must keep its 2m window and critical severity."
+  }
+}
