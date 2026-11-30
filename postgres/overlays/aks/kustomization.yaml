@@ -1,4 +1,4 @@
-# AKS: Premium SSD (managed-csi-premium), Azure Blob backups through
+# AKS: Premium SSD (postgres-premium, Retain), Azure Blob backups through
 # workload identity, production sizing.
 apiVersion: kustomize.config.k8s.io/v1beta1
 kind: Kustomization
@@ -7,6 +7,7 @@ resources:
   - ../../base
   - objectstore.yaml
   - readonly-secret.yaml
+  - storageclass.yaml
 patches:
   - target:
       kind: Cluster
@@ -35,10 +36,10 @@ patches:
           limits:
             memory: 8Gi
         storage:
-          storageClass: managed-csi-premium
+          storageClass: postgres-premium
           size: 256Gi
         walStorage:
-          storageClass: managed-csi-premium
+          storageClass: postgres-premium
           size: 64Gi
         postgresql:
           parameters:

@@ -84,7 +84,7 @@ The same base runs in the cloud; only the overlay changes.
 | Backup target | SeaweedFS S3 | Azure Blob | S3 |
 | Backup credentials | generated key in a Secret | workload identity (federated managed identity) | EKS Pod Identity |
 | Role passwords | `hack/ensure-secret.sh` | Key Vault via External Secrets | Secrets Manager via External Secrets |
-| Storage class | local-path | `managed-csi-premium` | `gp3` |
+| Storage class | local-path | `postgres-premium` (Retain, zonal LRS) | `gp3` |
 | Sizing | 384Mi, 2Gi + 1Gi WAL | 8Gi, 256Gi + 64Gi WAL | 8Gi, 256Gi + 64Gi WAL |
 | Retention | 7 days | 14 days | 14 days |
 

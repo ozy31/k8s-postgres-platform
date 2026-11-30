@@ -1,0 +1,41 @@
+# Disks for Postgres on AKS.
+#
+# - LRS, not ZRS: each instance's disk lives in its instance's zone and
+#   Postgres replication already copies the data to the other two zones.
+#   ZRS would pay again, with higher write latency, for redundancy we have.
+# - WaitForFirstConsumer: the disk is created in the zone the scheduler
+#   picked for the pod, never the other way round.
+# - Retain: deleting a PVC (or the Cluster) by mistake leaves the Azure disk
+#   behind to recover from. Orphaned disks are cleaned up deliberately.
+# - allowVolumeExpansion: grow `storage.size` in git, the operator resizes
+#   the PVCs online.
+# - cachingMode None: host read caching gives nothing back for WAL and
+#   Premium disks above 4 TiB do not support it anyway.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: postgres-premium
+provisioner: disk.csi.azure.com
+parameters:
+  skuName: Premium_LRS
+  cachingMode: None
+reclaimPolicy: Retain
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: true
+---
+# Premium SSD v2: IOPS and throughput set independently of size, so a small
+# but busy database does not have to buy capacity to get IOPS. Zonal only,
+# no host caching. Use for large or write-heavy clusters.
+apiVersion: storage.k8s.io/v1
+kind: StorageClass
+metadata:
+  name: postgres-premium-v2
+provisioner: disk.csi.azure.com
+parameters:
+  skuName: PremiumV2_LRS
+  cachingMode: None
+  DiskIOPSReadWrite: "5000"
+  DiskMBpsReadWrite: "200"
+reclaimPolicy: Retain
+volumeBindingMode: WaitForFirstConsumer
+allowVolumeExpansion: true
