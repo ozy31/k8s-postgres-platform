@@ -70,3 +70,17 @@ variable "tags" {
   type    = map(string)
   default = {}
 }
+
+variable "node_pool" {
+  description = "Dedicated node pool for Postgres instances."
+  type = object({
+    vm_size    = optional(string, "Standard_E4ds_v5")
+    node_count = optional(number, 3)
+  })
+  default = {}
+
+  validation {
+    condition     = var.node_pool.node_count % 3 == 0
+    error_message = "node_count must be a multiple of 3: one instance per zone needs the same capacity in every zone."
+  }
+}

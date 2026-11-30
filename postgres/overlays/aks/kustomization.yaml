@@ -45,3 +45,4 @@ patches:
             shared_buffers: 2GB
             effective_cache_size: 6GB
             max_connections: "400"
+  - path: placement-patch.yaml

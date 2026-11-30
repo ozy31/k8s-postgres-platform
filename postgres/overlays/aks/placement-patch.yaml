@@ -1,0 +1,16 @@
+# Instances run only on the dedicated pool (azure/terraform/node-pool.tf):
+# the toleration lets them on, the node selector keeps them there.
+# Anti-affinity on the zone stays from the base.
+apiVersion: postgresql.cnpg.io/v1
+kind: Cluster
+metadata:
+  name: orders-db
+spec:
+  affinity:
+    nodeSelector:
+      workload: postgres
+    tolerations:
+      - key: workload
+        operator: Equal
+        value: postgres
+        effect: NoSchedule
