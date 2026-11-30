@@ -34,6 +34,23 @@ jobs:
       - name: Check and unit-test alert rules
         run: make alerts
 
+  terraform:
+    # Azure side of the platform: fmt, validate and mocked plan tests. No
+    # credentials; nothing is created.
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: azure/terraform
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v4
+        with:
+          terraform_version: 1.15.5
+      - run: terraform fmt -check -recursive
+      - run: terraform init -backend=false -input=false
+      - run: terraform validate
+      - run: terraform test
+
   security:
     name: trivy config scan
     runs-on: ubuntu-latest
@@ -52,7 +69,7 @@ jobs:
   e2e:
     # Real cluster, real operator: every change is applied to a three-zone
     # kind cluster, not just rendered.
-    needs: [lint, alerts, security]
+    needs: [lint, alerts, terraform, security]
     runs-on: ubuntu-latest
     timeout-minutes: 45
     steps:

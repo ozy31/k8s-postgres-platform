@@ -4,7 +4,7 @@ export
 
 CLUSTER ?= pg-platform
 
-.PHONY: help cluster platform up db test down lint alerts monitoring validate tenant chart
+.PHONY: help cluster platform up db test down lint alerts monitoring validate tenant chart terraform
 
 help: ## Show targets
 	@grep -E '^[a-z-]+:.*## ' $(MAKEFILE_LIST) | awk -F':.*## ' '{printf "  %-12s %s\n", $$1, $$2}'
@@ -59,6 +59,9 @@ alerts: ## Check and unit-test the alert rules with promtool
 
 monitoring: ## Optional: Prometheus + Grafana with the CNPG dashboard (not in CI)
 	monitoring/install.sh
+
+terraform: ## fmt, validate and mocked tests for azure/terraform (no credentials)
+	cd azure/terraform && terraform fmt -check -recursive && terraform init -backend=false -input=false >/dev/null && terraform validate && terraform test
 
 lint: ## yamllint and shellcheck
 	yamllint -s .
