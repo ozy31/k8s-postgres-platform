@@ -105,6 +105,41 @@ server-side dry run of both, and of the secret stores, against the live
 CNPG, Barman Cloud and External Secrets CRDs on the kind cluster
 (`make validate`), so schema mistakes fail the build.
 
+## The Azure side
+
+[`azure/terraform`](azure/terraform) creates what the AKS overlay assumes
+exists, around an existing cluster:
+
+- **A dedicated `postgres` node pool**: tainted `workload=postgres`, three
+  zones, memory-optimised VMs, fixed size (no autoscaler draining a
+  primary's node), `max_surge = 1`. The overlay adds the toleration and
+  node selector.
+- **Storage classes** ([`storageclass.yaml`](postgres/overlays/aks/storageclass.yaml)):
+  zonal Premium LRS (replication already crosses zones, ZRS would pay
+  twice), `WaitForFirstConsumer`, `Retain`, online expansion; Premium SSD v2
+  for IOPS-heavy clusters.
+- **Backup storage**: ZRS account with no shared keys, no public network,
+  a private endpoint, soft delete and a cool tier for old base backups.
+- **One managed identity per database**, federated with exactly
+  `system:serviceaccount:<namespace>:<cluster>` and given
+  Storage Blob Data Contributor on the container only.
+- **Alert rules for Azure Managed Prometheus**, generated from
+  `postgres/base/prometheusrule.yaml` with `yamldecode`, so Azure evaluates
+  the same 12 promtool-tested rules. The
+  [`managed-prometheus`](postgres/components/managed-prometheus) component
+  switches the PodMonitors to the `azmonitoring.coreos.com` group the
+  add-on reads.
+
+`make terraform` runs `fmt`, `validate` and mocked `terraform test` (no
+credentials, nothing created); CI does the same. Like the overlays, this
+has not been applied to a subscription from this repo.
+
+Operating it on AKS:
+[when to use Flexible Server instead](docs/adr/0006-aks-or-flexible-server.md),
+[AKS upgrades](docs/runbooks/aks-node-upgrade.md),
+[zone outage](docs/runbooks/zone-outage.md),
+[backup failures on Blob](docs/runbooks/backup-failing.md#on-aks-blob-through-workload-identity).
+
 ## Monitoring
 
 Each cluster ships its own `PodMonitor`s (Postgres on 9187, PgBouncer on
